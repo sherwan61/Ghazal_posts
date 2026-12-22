@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ghazal Posts">
+<meta name="theme-color" content="#5c1624">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ghazal Post Designer</title>
+<style>
+/*FONTS*/
+/* VOICE: calm, professional, one-thumb tool for a shop owner on the go
+   IDEA: a camera app: the finished post fills the screen, a strip of looks below, one big Save button
+   PICTURE: the live post, redrawn as you type
+   COLOUR and TYPE: Ghazal burgundy (women) or black (men) with gold and cream; Vazirmatn built in (no internet needed)
+   LAYOUT: one column, max 560px; header, preview, template strip, fields, sticky Save bar */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0f0f0f);--card:light-dark(#fff,#1a1a1a);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2a2a2a);--acc:#5c1624;--accInk:#f2e3c6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Vaz,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.bar .lg{width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}
+.bar .lg canvas{width:100%;height:100%}
+.bar b{font-size:19px;line-height:1.2;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.stage{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;padding:10px}
+#cv{width:100%;height:auto;display:block;border-radius:8px;max-height:62vh;object-fit:contain}
+.seg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:15px;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 4px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.th{flex:none;width:84px;scroll-snap-align:start;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);font:inherit;font-size:13px;text-align:center}
+.th canvas{width:84px;height:105px;border-radius:12px;display:block;border:2px solid transparent;margin-bottom:4px}
+.th[aria-pressed=true] canvas{border-color:var(--acc)}.th[aria-pressed=true]{font-weight:700}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.sec h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mute);margin:0 0 4px}
+input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:170px;resize:vertical;line-height:1.6}
+.f{margin-bottom:10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.photo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1.5px dashed var(--acc);border-radius:12px;color:var(--acc);font-weight:700;cursor:pointer;margin-bottom:10px}
+.photo input,.hide{position:absolute;opacity:0;width:1px;height:1px}
+.save{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.save div{max-width:560px;margin:0 auto}
+.btn{font:inherit;font-weight:800;font-size:17px;min-height:54px;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);cursor:pointer;box-shadow:0 8px 24px -10px var(--acc)}
+.btn2{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.msg{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1em}
+.caprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#out{display:none;margin-top:12px}#out img{width:100%;border-radius:10px}
+dialog{border:0;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.colors{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.colors button{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.colors input{width:44px;height:44px;border:0;padding:0;background:none}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hd h2{margin:0;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="lg" id="barLogo"><canvas id="barMark" width="88" height="88"></canvas></div>
+    <div class="seg" id="pages" style="--n:2;flex:1"></div>
+    <button class="icon" id="openSet" aria-label="Store settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+
+  <div class="stage"><canvas id="cv" width="1080" height="1080" aria-label="Post preview"></canvas></div>
+  <div class="strip" id="tpls" aria-label="Templates"></div>
+
+  <div class="row2" style="margin-top:8px">
+    <div class="seg" id="sizes" style="--n:2"></div>
+    <div class="seg" id="langs" style="--n:3"></div>
+  </div>
+
+  <div class="sec">
+    <label class="photo" for="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="photoLbl">Add product photo</span><input type="file" id="photo" accept="image/*"></label>
+    <div class="f"><label for="name">Product name</label><input type="text" id="name" autocomplete="off" enterkeyhint="next"></div>
+    <div class="f"><label for="name2">Second line, e.g. English name <span style="opacity:.7">(optional)</span></label><input type="text" id="name2" autocomplete="off"></div>
+    <div class="row2">
+      <div><label for="price">Price (IQD)</label><input type="number" id="price" inputmode="numeric"></div>
+      <div><label for="old">Old price <span style="opacity:.7">(optional)</span></label><input type="number" id="old" inputmode="numeric"></div>
+    </div>
+    <div class="f" style="margin:10px 0 0"><label for="badge">Badge</label>
+      <select id="badge"><option value="free">Free delivery</option><option value="new">New</option><option value="none">No badge</option></select></div>
+    <div class="f" style="margin:10px 0 0"><label for="sizeList">Sizes <span style="opacity:.7">(optional, e.g. S M L XL)</span></label><input type="text" id="sizeList" autocomplete="off"></div>
+  </div>
+
+  <div id="out" class="sec"><p class="msg" style="margin:0 0 8px">Press and hold the picture, then tap Save to Photos.</p><img id="outImg" alt="Finished post"></div>
+
+  <div class="sec">
+    <h2>Caption</h2>
+    <div class="seg" id="capLangs" style="--n:3;margin-bottom:10px"></div>
+    <textarea id="cap" aria-label="Caption"></textarea>
+    <div class="caprow"><button class="btn2" id="copy">Copy caption</button><button class="btn2" id="ai" hidden>Improve with AI</button></div>
+    <p class="msg" id="capMsg">Ready-made caption, works offline. Edit it freely.</p>
+  </div>
+</div>
+
+<div class="save"><div><button class="btn" id="dl">Save image</button><p class="msg" id="dlMsg" style="text-align:center;margin:4px 0 0"></p></div></div>
+
+<dialog id="set">
+  <div class="hd"><h2 id="setTitle">Contact details</h2><button class="btn2" id="closeSet">Done</button></div>
+  <p class="msg" style="margin:-6px 0 12px">Shown on every post for this page. Saved on this phone.</p>
+    <div class="row2 f">
+    <div><label for="phone">WhatsApp</label><input type="tel" id="phone"></div>
+    <div><label for="handle">Instagram</label><input type="text" id="handle"></div>
+  </div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx0=cv.getContext('2d');let ctx=ctx0;
+const GOLD='#d9b97a',CREAM='#f2e3c6';
+const PAGES={
+ women:{primary:'#5c1624',deep:'#3a0c16',paper:'#efe6da',ink:'#5c1624',sub:'#8a6a3a',muted:'#6d5a4c',lgold:'#a8803f'},
+ men:{primary:'#141414',deep:'#050505',paper:'#ebe7e1',ink:'#141414',sub:'#6b6359',muted:'#5f5a54',lgold:'#9c7c3e'}};
+const T={
+  en:{cod:'Cash on delivery',free:'Free delivery',new:'New arrival',sale:'Sale',cur:'IQD',order:'Send us a message to order',arr:'',rtl:false},
+  ku:{cod:'پارەدان لە کاتی گەیاندن',free:'گەیاندنی بەخۆڕایی',new:'نوێ گەیشت',sale:'داشکاندن',cur:'دینار',order:'بۆ داواکردن نامە بنێرە',arr:'نوێ گەیشت',rtl:true},
+  ar:{cod:'الدفع عند الاستلام',free:'توصيل مجاني',new:'وصل حديثاً',sale:'تخفيضات',cur:'د.ع',order:'للطلب راسلنا',arr:'وصل حديثاً',rtl:true}};
+const TPL=[['editorial','Editorial'],['arch','Arch'],['arrival','New in'],['split','Split'],['sale','Sale'],['tag','Hang tag']];
+const S={page:'women',tpl:'editorial',size:'post',lang:'ku',cap:'ku',c:{women:{phone:'0750 000 0000',handle:'@ghazal.women'},men:{phone:'0750 000 0000',handle:'@ghazal.men'}},name:'کراسی ئێوارەی ساتان',name2:'Satin Evening Gown',price:'65000',old:'85000',badge:'free',sizes:''};
+const KEYS=['page','tpl','size','lang','cap','c'];
+try{const o=JSON.parse(localStorage.getItem('ghazalPosts')||'{}');if(o.tpl&&!TPL.some(t=>t[0]===o.tpl))delete o.tpl;if(o.size&&!['post','story'].includes(o.size))delete o.size;Object.assign(S,o);S.c=Object.assign({women:{},men:{}},S.c)}catch(e){}
+const save=()=>{try{const o={};KEYS.forEach(k=>o[k]=S[k]);localStorage.setItem('ghazalPosts',JSON.stringify(o))}catch(e){}};
+const P=()=>PAGES[S.page];
+let photo=null;
+
+/* logo layers, tinted on demand */
+const mW=new Image(),mG=new Image();let ready=0;mW.onload=mG.onload=()=>{if(++ready===2){redraw(true);header()}};
+mW.src='data:image/png;base64,/*MWORD*/';mG.src='data:image/png;base64,/*MGOLD*/';
+const lcache={};
+function logoCanvas(word,gold){const k=word+gold;if(lcache[k])return lcache[k];if(ready<2)return null;const c=document.createElement('canvas');c.width=mW.width;c.height=mW.height;const x=c.getContext('2d');
+  for(const [im,col] of [[mW,word],[mG,gold]]){const t=document.createElement('canvas');t.width=c.width;t.height=c.height;const y=t.getContext('2d');y.drawImage(im,0,0);y.globalCompositeOperation='source-in';y.fillStyle=col;y.fillRect(0,0,t.width,t.height);x.drawImage(t,0,0)}
+  return lcache[k]=c}
+function logo(cx,top,w,word,gold){const c=logoCanvas(word||CREAM,gold||GOLD);if(!c)return top+w*.96;const h=w*c.height/c.width;ctx.drawImage(c,cx-w/2,top,w,h);return top+h}
+
+/* drawing in a 1080-wide space; H is 1350 (post) or 1920 (story) */
+const W=1080;let H=1350;
+const isAr=t=>/[\u0600-\u06FF]/.test(t);
+const V=(w,px)=>`${w} ${px}px Vaz,sans-serif`;
+const C=(px,it=1)=>`${it?'italic 500':'600'} ${px}px CG,Georgia,serif`;
+const nameFont=(t,w,px)=>isAr(t)?V(w,px):C(px*1.15);
+const money=v=>{const n=Number(v);return n>0?n.toLocaleString('en-US')+' '+T[S.lang].cur:''};
+const num=v=>Number(v).toLocaleString('en-US');
+const hasOld=()=>Number(S.old)>Number(S.price)&&Number(S.price)>0;
+const story=()=>S.size==='story';
+const L=()=>T[S.lang];
+const cc=()=>S.c[S.page]||{};
+const badgeTxt=()=>S.badge==='none'?'':L()[S.badge];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function txt(t,x,y,font,color,align){if(!t)return;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.direction=isAr(t)?'rtl':'ltr';ctx.fillText(t,x,y);ctx.direction='ltr'}
+function tw(t,font){ctx.font=font;ctx.direction=isAr(t)?'rtl':'ltr';const w=ctx.measureText(t).width;ctx.direction='ltr';return w}
+function fitFont(t,maxW,mk,px,min){let p=px;while(p>min&&tw(t,mk(p))>maxW)p-=2;return mk(p)}
+function line(x1,y1,x2,y2,col,w){ctx.strokeStyle=col;ctx.lineWidth=w||2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function strike(t,x,y,font,col,al){if(!t)return;const w=tw(t,font);txt(t,x,y,font,col,al);const x0=al==='center'?x-w/2:al==='right'?x-w:x;const fs=parseInt(font.match(/(\d+)px/)[1]);line(x0-4,y-fs*.32,x0+w+4,y-fs*.32,col,2)}
+function arch(X,Y,w,h){const r=w/2;ctx.beginPath();ctx.moveTo(X,Y+h);ctx.lineTo(X,Y+r);ctx.arc(X+r,Y+r,r,Math.PI,0);ctx.lineTo(X+w,Y+h);ctx.closePath()}
+function cover(img,X,Y,w,h,fy){ctx.save();ctx.beginPath();ctx.rect(X,Y,w,h);ctx.clip();
+  if(img){const k=Math.max(w/img.width,h/img.height),iw=img.width*k,ih=img.height*k;ctx.drawImage(img,X+(w-iw)/2,Y+(h-ih)*(fy??.4),iw,ih)}else demo(X,Y,w,h);ctx.restore()}
+function demo(x,y,w,h){const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#efe6da');g.addColorStop(1,'#d6cabb');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  const cx=x+w/2,u=Math.min(w,h*.8)/10,cy=y+h/2;ctx.strokeStyle='#8f7f6c';ctx.lineWidth=.14*u;ctx.beginPath();ctx.moveTo(cx,cy-4.4*u);ctx.lineTo(cx,cy-3.8*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-1.7*u,cy-2.8*u);ctx.quadraticCurveTo(cx,cy-4.2*u,cx+1.7*u,cy-2.8*u);ctx.stroke();
+  const g2=ctx.createLinearGradient(cx-2.6*u,0,cx+2.6*u,0);g2.addColorStop(0,P().deep);g2.addColorStop(.45,P().primary);g2.addColorStop(1,P().deep);ctx.fillStyle=g2;
+  ctx.beginPath();ctx.moveTo(cx-1*u,cy-2.9*u);ctx.lineTo(cx+1*u,cy-2.9*u);ctx.quadraticCurveTo(cx+1.4*u,cy-.6*u,cx+1.1*u,cy+.4*u);ctx.quadraticCurveTo(cx+2*u,cy+3*u,cx+2.8*u,cy+4.2*u);ctx.lineTo(cx-2.8*u,cy+4.2*u);ctx.quadraticCurveTo(cx-2*u,cy+3*u,cx-1.1*u,cy+.4*u);ctx.quadraticCurveTo(cx-1.4*u,cy-.6*u,cx-1*u,cy-2.9*u);ctx.fill()}
+const iso=s=>'\u2066'+s+'\u2069';
+const contactLine=()=>[cc().phone&&('WhatsApp '+cc().phone),cc().handle].filter(Boolean).join('   ·   ');
+function names(x,y,maxW,al,c1,c2,px){const f1=fitFont(S.name||' ',maxW,p=>nameFont(S.name,700,p),px,px*.55);txt(S.name,x,y,f1,c1,al);
+  if(S.name2){const f2=fitFont(S.name2,maxW,p=>nameFont(S.name2,500,p),px*.78,px*.45);txt(S.name2,x,y+px*1.12,f2,c2,al);return y+px*1.12}return y}
+function sizesRow(cx,y,stroke,col){const z=(S.sizes||'').trim().split(/[\s,]+/).filter(Boolean).slice(0,6);if(!z.length)return y;const bw=z.map(s=>Math.max(62,tw(s,V(600,22))+30)),gap=14,tot=bw.reduce((a,b)=>a+b,0)+gap*(z.length-1);let x=cx-tot/2;
+  z.forEach((s,i)=>{ctx.strokeStyle=stroke;ctx.lineWidth=1.5;rr(x,y,bw[i],52,10);ctx.stroke();txt(s,x+bw[i]/2,y+35,V(600,22),col,'center');x+=bw[i]+gap});return y+52}
+
+const R={
+editorial(){const p=P(),l=L(),rtl=l.rtl,band=story()?470:350,by=H-band;cover(photo,0,0,W,by+4,.3);
+  const lw=140,lc=logoCanvas(p.primary,p.lgold);if(lc){ctx.save();ctx.globalAlpha=.97;logo(rtl?W-80-lw/2:80+lw/2,story()?180:56,lw,p.primary,p.lgold);ctx.restore()}
+  ctx.fillStyle=p.primary;ctx.fillRect(0,by,W,band);ctx.fillStyle=GOLD;ctx.fillRect(0,by,W,3);
+  const m=80,nx=rtl?W-m:m,px=rtl?m:W-m,na=rtl?'right':'left',pa=rtl?'left':'right';
+  names(nx,by+100,600,na,CREAM,GOLD,52);
+  txt(num(S.price||0),px,by+108,V(800,72),CREAM,pa);txt(l.cur,px,by+156,V(500,26),GOLD,pa);
+  if(hasOld())strike(num(S.old),px,by+204,V(500,26),CREAM+'99',pa);
+  const fy=by+(story()?300:275);line(m,fy-60,W-m,fy-60,GOLD+'66',1.5);
+  txt(contactLine(),px,fy,V(500,22),CREAM+'cc',pa);txt(l.cod,nx,fy,V(600,22),GOLD,na);
+  if(badgeTxt()){const bf=V(600,22),bw=tw(badgeTxt(),bf)+50;const bx=rtl?W-m-bw:m;ctx.fillStyle=GOLD;rr(bx,by-74,bw,50,25);ctx.fill();txt(badgeTxt(),bx+bw/2,by-41,bf,p.deep,'center')}},
+arch(){const p=P(),l=L();ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);const top=story()?200:0;
+  logo(W/2,top+64,128,p.primary,p.lgold);
+  const aw=story()?680:560,ah=story()?980:740,ax=(W-aw)/2,ay=top+(story()?270:230);ctx.save();arch(ax,ay,aw,ah);ctx.clip();cover(photo,ax,ay,aw,ah,.25);ctx.restore();
+  ctx.strokeStyle='#b8924f';ctx.lineWidth=2;arch(ax-18,ay-18,aw+36,ah+36);ctx.stroke();
+  let y=names(W/2,ay+ah+(story()?120:100),W-160,'center',p.ink,p.sub,46);
+  line(W/2-40,y+40,W/2+40,y+40,'#b8924f',2);
+  const pf=V(800,46);txt(money(S.price),W/2,y+102,pf,p.ink,'center');
+  if(hasOld()){const pw=tw(money(S.price),pf);strike(num(S.old),W/2+pw/2+24,y+98,V(500,24),p.muted,'left')}
+  txt([l.cod,badgeTxt()].filter(Boolean).join('  ·  '),W/2,y+158,V(500,22),p.muted,'center');
+  if(story())txt(contactLine(),W/2,y+204,V(500,22),p.muted,'center')},
+arrival(){const p=P(),l=L(),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,p.primary);g.addColorStop(1,p.deep);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const st=story(),top=st?170:56;logo(W/2,top,st?170:118,CREAM,GOLD);
+  let y=top+(st?390:250);txt('New Arrival',W/2,y,C(st?96:70),GOLD,'center');if(l.arr){txt(l.arr,W/2,y+(st?100:72),V(800,st?84:56),CREAM,'center');y+=st?100:72}
+  const aw=st?640:420,ah=st?860:H-y-330,ax=(W-aw)/2,ay=y+(st?70:46);ctx.save();arch(ax,ay,aw,ah);ctx.clip();cover(photo,ax,ay,aw,ah,.2);ctx.restore();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;arch(ax-20,ay-20,aw+40,ah+40);ctx.stroke();
+  y=ay+ah+(st?96:70);const nf=fitFont(S.name||' ',W-200,q=>nameFont(S.name,600,q),st?44:34,22);txt(S.name,W/2,y,nf,CREAM,'center');
+  const pr=money(S.price),pf=V(700,st?40:32),pw=Math.max(300,tw(pr,pf)+90),ph=st?88:70,py=y+(st?44:30);ctx.strokeStyle=GOLD;ctx.lineWidth=2.5;rr(W/2-pw/2,py,pw,ph,ph/2);ctx.stroke();txt(pr,W/2,py+ph*.64,pf,CREAM,'center');
+  if(hasOld())strike(num(S.old),W/2+pw/2+24,py+ph*.62,V(500,st?26:22),CREAM+'88','left');
+  txt(l.order+(cc().phone?'  ·  '+iso(cc().phone):''),W/2,py+ph+(st?86:58),V(600,st?30:24),GOLD,'center')},
+split(){const p=P(),l=L(),rtl=l.rtl,pw=W*.42;ctx.fillStyle=p.primary;ctx.fillRect(0,0,W,H);
+  const phx=rtl?0:pw;cover(photo,phx,0,W-pw,H,.5);
+  const g=rtl?ctx.createLinearGradient(W-pw,0,W-pw-110,0):ctx.createLinearGradient(pw,0,pw+110,0);g.addColorStop(0,p.primary);g.addColorStop(1,p.primary+'00');ctx.fillStyle=g;ctx.fillRect(rtl?W-pw-110:pw,0,110,H);
+  const cx=rtl?W-pw/2:pw/2,mw=pw-90,st=story(),top=st?200:0;logo(cx,top+90,170,CREAM,GOLD);
+  let y=top+(st?520:470);txt(badgeTxt()||l.new,cx,y,V(500,26),GOLD,'center');
+  const f1=fitFont(S.name||' ',mw,q=>nameFont(S.name,800,q),54,26);txt(S.name,cx,y+90,f1,CREAM,'center');
+  if(S.name2){const f2=fitFont(S.name2,mw,q=>nameFont(S.name2,500,q),46,22);txt(S.name2,cx,y+150,f2,'#d8cfc2','center')}
+  line(cx-40,y+200,cx+40,y+200,GOLD,2);
+  txt(num(S.price||0),cx,y+300,V(800,70),GOLD,'center');txt(l.cur,cx,y+345,V(500,24),'#d8cfc2','center');
+  let yy=y+345;if(hasOld()){strike(num(S.old),cx,y+392,V(500,24),CREAM+'88','center');yy=y+392}
+  sizesRow(cx,yy+40,'#ffffff55','#efe9df');
+  const fy=H-(st?260:110);line(cx-mw/2,fy-50,cx+mw/2,fy-50,'#ffffff22',1.5);
+  txt(l.cod,cx,fy,V(600,22),GOLD,'center');txt(cc().phone?'WhatsApp '+cc().phone:'',cx,fy+40,V(500,20),'#d8cfc2','center')},
+sale(){const p=P(),l=L(),st=story();ctx.fillStyle=p.primary;ctx.fillRect(0,0,W,H);const ph=st?1180:860;cover(photo,0,0,W,ph,.25);
+  const rtl=l.rtl;logo(rtl?W-130:130,st?170:48,120,p.primary,p.lgold);
+  const cy=ph-140,ch=st?560:520;ctx.fillStyle=p.paper;rr(90,cy,900,ch,8);ctx.fill();
+  const big=hasOld()?'-'+Math.round((1-S.price/S.old)*100)+'%':(S.lang==='en'?'Sale':'SALE');
+  txt(big,W/2,cy+200,C(190,0),p.ink,'center');
+  txt(l.sale+(S.name?'  ·  ':'')+(S.name||''),W/2,cy+290,fitFont(l.sale+'  ·  '+(S.name||''),820,q=>V(700,q),40,22),p.ink,'center');
+  line(W/2-70,cy+330,W/2+70,cy+330,'#b8924f',2);
+  if(hasOld())strike(money(S.old),W/2,cy+390,V(500,28),p.muted,'center');
+  txt(money(S.price),W/2,cy+(hasOld()?460:420),V(800,50),p.ink,'center');
+  txt([contactLine(),l.cod].filter(Boolean).join('  ·  '),W/2,H-(st?220:50),V(500,22),CREAM+'dd','center')},
+tag(){const p=P(),l=L(),rtl=l.rtl,st=story();cover(photo,0,0,W,H,.45);
+  const tx=rtl?280:800,ty=st?420:250;ctx.save();ctx.translate(tx,0);line(0,0,0,ty,'#b8924f',2.5);ctx.translate(0,ty);ctx.rotate(rtl?-.07:.07);
+  const w=st?360:300,h=st?560:470,ch=48;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;ctx.fillStyle=p.primary;
+  ctx.beginPath();ctx.moveTo(-w/2+ch,0);ctx.lineTo(w/2-ch,0);ctx.lineTo(w/2,ch);ctx.lineTo(w/2,h-12);ctx.quadraticCurveTo(w/2,h,w/2-12,h);ctx.lineTo(-w/2+12,h);ctx.quadraticCurveTo(-w/2,h,-w/2,h-12);ctx.lineTo(-w/2,ch);ctx.closePath();ctx.fill();ctx.shadowColor='transparent';
+  ctx.fillStyle=GOLD;ctx.beginPath();ctx.arc(0,34,11,0,7);ctx.fill();ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.arc(0,34,6,0,7);ctx.fill();
+  const k=w/300;let y=logo(0,74*k,150*k,CREAM,GOLD);line(-30,y+28,30,y+28,GOLD,1.5);
+  const f1=fitFont(S.name||' ',w-50,q=>nameFont(S.name,700,q),34*k,18);txt(S.name,0,y+86,f1,CREAM,'center');
+  if(S.name2){const f2=fitFont(S.name2,w-50,q=>nameFont(S.name2,500,q),30*k,16);txt(S.name2,0,y+126*k,f2,'#d8cfc2','center')}
+  txt(money(S.price),0,h-(hasOld()?78:60)*k,V(800,36*k),GOLD,'center');if(hasOld())strike(num(S.old),0,h-36*k,V(500,20*k),CREAM+'88','center');
+  ctx.restore();
+  const t=[l.cod,cc().phone?'WhatsApp '+cc().phone:''].filter(Boolean).join('  ·  '),f=V(500,21),bw=tw(t,f)+60,bx=rtl?W-60-bw:60,by=H-(st?290:130);
+  ctx.fillStyle='rgba(18,18,18,.82)';rr(bx,by,bw,70,35);ctx.fill();txt(t,bx+bw/2,by+44,f,'#f0ebe3','center');
+  if(badgeTxt()){const bf=V(600,22),bw2=tw(badgeTxt(),bf)+50,bx2=rtl?W-60-bw2:60;ctx.fillStyle=GOLD;rr(bx2,by-62,bw2,50,25);ctx.fill();txt(badgeTxt(),bx2+bw2/2,by-28,bf,p.deep,'center')}}
+};
+
+function paint(c,tpl,size){const sz=S.size;S.size=size||S.size;ctx=c.getContext('2d');const s=c.width/W;H=Math.round(c.height/s);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(s,0,0,s,0,0);ctx.textBaseline='alphabetic';
+  try{R[tpl]()}catch(e){console.error(e)}ctx.setTransform(1,0,0,1,0,0);ctx=ctx0;S.size=sz}
+function draw(){const h=story()?1920:1350;cv.width=1080;cv.height=h;paint(cv,S.tpl)}
+function thumbs(){document.querySelectorAll('.th canvas').forEach(c=>{c.width=216;c.height=270;paint(c,c.dataset.t,'post')})}
+let raf=0;const redraw=(all)=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{draw();if(all)thumbs();cap()})};
+
+$('tpls').innerHTML=TPL.map(([v,l])=>`<button class="th" data-v="${v}" aria-pressed="${S.tpl===v}"><canvas data-t="${v}" width="216" height="270"></canvas>${l}</button>`).join('');
+$('tpls').onclick=e=>{const b=e.target.closest('.th');if(!b)return;S.tpl=b.dataset.v;$('tpls').querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===b));save();redraw()};
+function seg(el,list,key,cb){el.innerHTML=list.map(([v,l])=>`<button data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();cb()}}
+seg($('pages'),[['women','Women'],['men','Men']],'page',()=>{header();fillContact();capEdited=false;redraw(true)});
+seg($('sizes'),[['post','Post'],['story','Story']],'size',()=>redraw());
+seg($('langs'),[['ku','کوردی'],['ar','عربي'],['en','EN']],'lang',()=>redraw(true));
+seg($('capLangs'),[['ku','کوردی'],['ar','عربي'],['en','English']],'cap',()=>{capEdited=false;cap()});
+
+function header(){const p=P(),r=document.documentElement.style;r.setProperty('--acc',p.primary);r.setProperty('--accInk',CREAM);
+  const m=$('barMark'),x=m.getContext('2d');x.clearRect(0,0,88,88);x.fillStyle=p.primary;x.beginPath();x.arc(44,44,44,0,7);x.fill();const lc=logoCanvas(CREAM,GOLD);if(lc){const w=60,h=w*lc.height/lc.width;x.drawImage(lc,44-w/2,44-h/2,w,h)}
+  $('setTitle').textContent=(S.page==='women'?'Women':'Men')+' page contact';document.querySelector('meta[name=theme-color]').content=p.primary}
+function fillContact(){['phone','handle'].forEach(k=>$(k).value=cc()[k]||'')}
+['phone','handle'].forEach(k=>$(k).oninput=()=>{S.c[S.page]=Object.assign({},cc(),{[k]:$(k).value});save();redraw(true)});
+[['name','name'],['name2','name2'],['price','price'],['old','old'],['sizeList','sizes']].forEach(([id,k])=>{const el=$(id);el.value=S[k];el.oninput=()=>{S[k]=el.value;redraw(true)}});
+$('badge').value=S.badge;$('badge').onchange=e=>{S.badge=e.target.value;redraw(true)};
+$('openSet').onclick=()=>{try{$('set').showModal()}catch(e){$('set').setAttribute('open','')}};
+$('closeSet').onclick=()=>{try{$('set').close()}catch(e){$('set').removeAttribute('open')}};
+
+function readImg(file,max,cb){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);const d=c.toDataURL('image/jpeg',.92),o=new Image();o.onload=()=>cb(o);o.src=d};im.src=url}
+$('photo').onchange=e=>readImg(e.target.files[0],2000,im=>{photo=im;$('photoLbl').textContent='Change photo';redraw(true)});
+
+/* captions: ready-made, offline */
+let capEdited=false;$('cap').oninput=()=>capEdited=true;
+function capText(l){const nm=[S.name,S.name2].filter(Boolean).join(' | '),p=num(S.price||0),o=hasOld()?num(S.old):'',fr=S.badge==='free',nw=S.badge==='new',ph=cc().phone,ig=cc().handle,wm=S.page==='women',sz=(S.sizes||'').trim();
+  if(l==='ku')return['غەزال | '+(nw?'نوێ گەیشت: ':'')+nm,`نرخ: ${p} دینار`+(o?` (پێشتر ${o} دینار)`:''),sz?`قەبارەکان: ${sz}`:'',fr?'گەیاندنی بەخۆڕایی بۆ هەموو شارەکانی کوردستان':'گەیاندن بۆ هەموو شارەکانی کوردستان','پارەدان لە کاتی گەیاندن',`بۆ داواکردن نامە بنێرە${ph?' یان وەتسئاپ: '+ph:''}`,'',`#غەزال #GhazalCollection ${wm?'#جلی_ئافرەتان':'#جلی_پیاوان'} #هەولێر #سلێمانی #دهۆک #کوردستان`].filter((x,i)=>x!==''||i===6).join('\n');
+  if(l==='ar')return['غزال | '+(nw?'وصل حديثاً: ':'')+nm,`السعر: ${p} د.ع`+(o?` بدلاً من ${o} د.ع`:''),sz?`المقاسات: ${sz}`:'',fr?'توصيل مجاني لجميع محافظات كردستان':'توصيل لجميع محافظات كردستان','الدفع عند الاستلام',`للطلب راسلنا${ph?' أو واتساب: '+ph:''}`,'',`#غزال #GhazalCollection ${wm?'#ملابس_نسائية':'#ملابس_رجالية'} #اربيل #السليمانية #دهوك #كردستان`].filter((x,i)=>x!==''||i===6).join('\n');
+  return['Ghazal | '+(nw?'New arrival: ':'')+nm,`Price: ${p} IQD`+(o?` (was ${o} IQD)`:''),sz?`Sizes: ${sz}`:'',fr?'Free delivery across Kurdistan':'Delivery across Kurdistan','Cash on delivery',`To order, send us a DM${ph?' or WhatsApp '+ph:''}${ig?' · '+ig:''}`,'',`#GhazalCollection ${wm?'#WomensFashion':'#MensFashion'} #Erbil #Sulaymaniyah #Duhok #Kurdistan`].filter((x,i)=>x!==''||i===6).join('\n')}
+function cap(){if(capEdited)return;const t=$('cap');t.value=capText(S.cap);t.dir=S.cap==='en'?'ltr':'rtl'}
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('cap').value);b.textContent='Copied'}catch(e){$('cap').select();b.textContent='Selected, tap Copy'}setTimeout(()=>b.textContent='Copy caption',1800)};
+
+/* optional AI polish, only inside Claude and online */
+let ai=null;Promise.resolve(window.claude?.use?.('sample')).then(x=>{ai=x;if(x)$('ai').hidden=false}).catch(()=>{});
+$('ai').onclick=async()=>{if(!ai)return;if(!navigator.onLine){$('capMsg').textContent='AI needs internet. The ready-made caption still works.';return}
+  const b=$('ai');b.disabled=true;$('capMsg').textContent='Improving…';const lang={ku:'Central Kurdish (Sorani) in Arabic script, as people in Erbil and Sulaymaniyah write',ar:'simple Arabic',en:'English'}[S.cap];
+  try{const r=await ai(`Rewrite this Instagram caption for Ghazal Collection, a ${S.page==='women'?"women's":"men's"} clothing shop in the Kurdistan Region of Iraq, to sound elegant and professional, in ${lang}. Keep every fact (product, price, old price, sizes, cash on delivery, delivery, contact) and the hashtags. Do not invent fabrics, sizes, discounts or guarantees. At most 2 emojis. Reply with the caption only.\n\n${$('cap').value}`);
+    $('cap').value=r.text.trim();capEdited=true;$('capMsg').textContent='Done. Edit anything, then Copy.'}catch(e){$('capMsg').textContent=e&&e.code==='rate_limited'?'Too many requests, try again in a minute.':'Could not reach AI. The ready-made caption still works.'}
+  b.disabled=false};
+
+/* save image: Claude download, iPhone share sheet, then press-and-hold */
+let dls=null;Promise.resolve(window.claude?.use?.('downloads')).then(d=>dls=d).catch(()=>{});
+const slug=t=>(t||'post').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'post';
+$('dl').onclick=()=>{const msg=$('dlMsg'),fn=`ghazal-${S.page}-${S.tpl}-${slug(S.name2||S.name)}-${S.size}.png`;msg.textContent='';
+  cv.toBlob(async blob=>{
+    if(dls){try{await dls.save({filename:fn,data:blob});msg.textContent='Saved.';return}catch(e){if(e&&e.code==='declined'){msg.textContent='Cancelled.';return}}}
+    try{const file=new File([blob],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
+    $('outImg').src=cv.toDataURL('image/png');$('out').style.display='block';$('out').scrollIntoView({behavior:'smooth',block:'center'})},'image/png')};
+
+/* offline: register the service worker when hosted on its own site */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+header();fillContact();
+Promise.all([document.fonts.load('800 40px Vaz','ئێA'),document.fonts.load('400 40px Vaz','ئێA'),document.fonts.load('italic 500 40px CG','A'),document.fonts.load('600 40px CG','A')]).catch(()=>{}).finally(()=>redraw(true));
+draw();thumbs();cap();
+}
+</script>
+</body>
+</html>
