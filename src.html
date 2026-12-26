@@ -46,6 +46,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.6}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .photo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1.5px dashed var(--acc);border-radius:12px;color:var(--acc);font-weight:700;cursor:pointer;margin-bottom:10px}
 .photo input,.hide{position:absolute;opacity:0;width:1px;height:1px}
+.wrap{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .save{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
 .save div{max-width:560px;margin:0 auto}
 .btn{font:inherit;font-weight:800;font-size:17px;min-height:54px;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);cursor:pointer;box-shadow:0 8px 24px -10px var(--acc)}
@@ -59,6 +60,19 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .looks button{flex:none;font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .looks button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 #cv.drag{touch-action:none;cursor:grab}
+.pics{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.pics::-webkit-scrollbar{display:none}
+.pic{position:relative;flex:none;width:64px;height:80px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--line);cursor:pointer}
+.pic[aria-pressed=true]{border-color:var(--acc)}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic i{position:absolute;top:2px;inset-inline-end:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:700 14px/22px system-ui;font-style:normal;text-align:center}
+.sw2{display:flex;gap:8px;flex-wrap:wrap}.sw2 button{width:36px;height:36px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw2 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
+.prods{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.prods::-webkit-scrollbar{display:none}
+.prod{position:relative;flex:none;width:112px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0;text-align:start;cursor:pointer;color:var(--ink);font:inherit;overflow:hidden}
+.prod img,.prod .ph{width:100%;height:120px;object-fit:cover;display:block;background:var(--line)}
+.prod b{display:block;font-size:13px;line-height:1.3;padding:6px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prod small{display:block;font-size:12px;color:var(--mute);padding:0 8px 8px}
+.prod[aria-pressed=true]{border:2px solid var(--acc)}
+.prod i{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:700 15px/26px system-ui;font-style:normal;text-align:center}
+.row3{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .msg{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1em}
 .caprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #out{display:none;margin-top:12px}#out img{width:100%;border-radius:10px}
@@ -87,8 +101,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="seg" id="langs" style="--n:3"></div>
   </div>
 
+  <div class="sec" id="prodBox">
+    <h2>My products</h2>
+    <div class="prods" id="prods"></div>
+    <p class="msg" id="prodMsg" style="margin:4px 0 0">Saved products stay on this phone and work offline.</p>
+  </div>
+
   <div class="sec">
-    <label class="photo" for="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="photoLbl">Add product photo</span><input type="file" id="photo" accept="image/*"></label>
+    <div class="pics" id="pics"></div>
+    <label class="photo" for="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="photoLbl">Add photos (up to 6)</span><input type="file" id="photo" accept="image/*" multiple></label>
     <div class="f"><label for="name">Product name</label><input type="text" id="name" autocomplete="off" enterkeyhint="next"></div>
     <div class="f"><label for="name2">Second line, e.g. English name <span style="opacity:.7">(optional)</span></label><input type="text" id="name2" autocomplete="off"></div>
     <div class="row2">
@@ -96,8 +117,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div><label for="old">Old price <span style="opacity:.7">(optional)</span></label><input type="number" id="old" inputmode="numeric"></div>
     </div>
     <div class="f" style="margin:10px 0 0"><label for="badge">Badge</label>
-      <select id="badge"><option value="free">Free delivery</option><option value="new">New</option><option value="none">No badge</option></select></div>
+      <select id="badge"><option value="free">Free delivery</option><option value="new">New</option><option value="sold">Sold out</option><option value="none">No badge</option></select></div>
     <div class="f" style="margin:10px 0 0"><label for="sizeList">Sizes <span style="opacity:.7">(optional, e.g. S M L XL)</span></label><input type="text" id="sizeList" autocomplete="off"></div>
+    <div class="f" style="margin:10px 0 0"><label>Colours <span style="opacity:.7">(optional, tap to choose)</span></label><div class="sw2" id="cols"></div></div>
+    <div class="row3"><button class="btn2" id="saveProd">Save product</button><button class="btn2" id="newProd">New product</button></div>
   </div>
 
   <div class="sec edit" id="editBox">
@@ -108,7 +131,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="tools"><button class="btn2" id="rot">Rotate</button><button class="btn2" id="flip">Flip</button><button class="btn2" id="resetEd">Reset</button></div>
   </div>
 
-  <div id="out" class="sec"><p class="msg" style="margin:0 0 8px">Press and hold the picture, then tap Save to Photos.</p><img id="outImg" alt="Finished post"></div>
+  <div id="out" class="sec"><p class="msg" style="margin:0 0 8px">Press and hold each picture, then tap Save to Photos.</p><div id="outImgs" style="display:grid;gap:10px"></div></div>
 
   <div class="sec">
     <h2>Caption</h2>
@@ -119,7 +142,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   </div>
 </div>
 
-<div class="save"><div><button class="btn" id="dl">Save image</button><p class="msg" id="dlMsg" style="text-align:center;margin:4px 0 0"></p></div></div>
+<div class="save"><div><button class="btn" id="dl">Save image</button><button class="btn2" id="dlAll" hidden style="width:100%;margin-top:8px">Save all photos as slides</button><p class="msg" id="dlMsg" style="text-align:center;margin:4px 0 0"></p></div></div>
 
 <dialog id="set">
   <div class="hd"><h2 id="setTitle">Contact details</h2><button class="btn2" id="closeSet">Done</button></div>
@@ -139,16 +162,17 @@ const PAGES={
  women:{primary:'#5c1624',deep:'#3a0c16',paper:'#efe6da',ink:'#5c1624',sub:'#8a6a3a',muted:'#6d5a4c',lgold:'#a8803f'},
  men:{primary:'#141414',deep:'#050505',paper:'#ebe7e1',ink:'#141414',sub:'#6b6359',muted:'#5f5a54',lgold:'#9c7c3e'}};
 const T={
-  en:{cod:'Cash on delivery',free:'Free delivery',new:'New arrival',sale:'Sale',cur:'IQD',order:'Send us a message to order',arr:'',rtl:false},
-  ku:{cod:'پارەدان لە کاتی گەیاندن',free:'گەیاندنی بەخۆڕایی',new:'نوێ گەیشت',sale:'داشکاندن',cur:'دینار',order:'بۆ داواکردن نامە بنێرە',arr:'نوێ گەیشت',rtl:true},
-  ar:{cod:'الدفع عند الاستلام',free:'توصيل مجاني',new:'وصل حديثاً',sale:'تخفيضات',cur:'د.ع',order:'للطلب راسلنا',arr:'وصل حديثاً',rtl:true}};
+  en:{cod:'Cash on delivery',free:'Free delivery',new:'New arrival',sale:'Sale',cur:'IQD',sold:'Sold out',order:'Send us a message to order',arr:'',rtl:false},
+  ku:{cod:'پارەدان لە کاتی گەیاندن',free:'گەیاندنی بەخۆڕایی',new:'نوێ گەیشت',sale:'داشکاندن',cur:'دینار',sold:'فرۆشرا',order:'بۆ داواکردن نامە بنێرە',arr:'نوێ گەیشت',rtl:true},
+  ar:{cod:'الدفع عند الاستلام',free:'توصيل مجاني',new:'وصل حديثاً',sale:'تخفيضات',cur:'د.ع',sold:'نفذت الكمية',order:'للطلب راسلنا',arr:'وصل حديثاً',rtl:true}};
 const TPL=[['editorial','Editorial'],['arch','Arch'],['arrival','New in'],['split','Split'],['sale','Sale'],['tag','Hang tag']];
-const S={page:'women',tpl:'editorial',size:'post',lang:'ku',cap:'ku',c:{women:{phone:'0750 000 0000',handle:'@ghazal.women'},men:{phone:'0750 000 0000',handle:'@ghazal.men'}},name:'کراسی ئێوارەی ساتان',name2:'Satin Evening Gown',price:'65000',old:'85000',badge:'free',sizes:''};
+const S={page:'women',tpl:'editorial',size:'post',lang:'ku',cap:'ku',c:{women:{phone:'0750 000 0000',handle:'@ghazal.women'},men:{phone:'0750 000 0000',handle:'@ghazal.men'}},name:'کراسی ئێوارەی ساتان',name2:'Satin Evening Gown',price:'65000',old:'85000',badge:'free',sizes:'',colors:[]};
 const KEYS=['page','tpl','size','lang','cap','c'];
 try{const o=JSON.parse(localStorage.getItem('ghazalPosts')||'{}');if(o.tpl&&!TPL.some(t=>t[0]===o.tpl))delete o.tpl;if(o.size&&!['post','story'].includes(o.size))delete o.size;Object.assign(S,o);S.c=Object.assign({women:{},men:{}},S.c)}catch(e){}
 const save=()=>{try{const o={};KEYS.forEach(k=>o[k]=S[k]);localStorage.setItem('ghazalPosts',JSON.stringify(o))}catch(e){}};
 const P=()=>PAGES[S.page];
-let photo=null,srcImg=null;
+let photo=null,srcImg=null,items=[],cur=0,prodId=null;
+const COLS=[['#111111','Black','ڕەش','أسود'],['#f5f3ee','White','سپی','أبيض'],['#d8c3a5','Beige','بێژ','بيج'],['#5c1624','Burgundy','شەرابی','خمري'],['#c81d25','Red','سوور','أحمر'],['#e8a0b4','Pink','پەمەیی','وردي'],['#1f2a44','Navy','شینی تۆخ','كحلي'],['#3a6ea5','Blue','شین','أزرق'],['#2f5d3a','Green','سەوز','أخضر'],['#6b4226','Brown','قاوەیی','بني'],['#8a8a8a','Grey','خۆڵەمێشی','رمادي'],['#c9a14a','Gold','زێڕین','ذهبي']];
 const E0={zoom:1,px:0,py:0,bright:0,contrast:0,sat:0,warm:0,rot:0,flip:false,look:'none'};let E={...E0};
 const LOOKS=[['none','Original',{}],['warm','Warm',{warm:18,sat:8,bright:4}],['luxe','Luxe',{contrast:14,sat:-10,warm:8,bright:-3}],['soft','Soft',{contrast:-12,bright:8,sat:-6}],['vivid','Vivid',{contrast:10,sat:22}],['bw','B&W',{sat:-100,contrast:12}]];
 const SL=[['zoom','Zoom',100,300],['bright','Brightness',-50,50],['contrast','Contrast',-50,50],['sat','Saturation',-100,60],['warm','Warmth',-40,40]];
@@ -175,7 +199,8 @@ const hasOld=()=>Number(S.old)>Number(S.price)&&Number(S.price)>0;
 const story=()=>S.size==='story';
 const L=()=>T[S.lang];
 const cc=()=>S.c[S.page]||{};
-const badgeTxt=()=>S.badge==='none'?'':L()[S.badge];
+const badgeTxt=()=>S.badge==='none'||S.badge==='sold'?'':L()[S.badge];
+let OPT=null,PR=null;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
 function txt(t,x,y,font,color,align){if(!t)return;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'center';ctx.direction=isAr(t)?'rtl':'ltr';ctx.fillText(t,x,y);ctx.direction='ltr'}
 function tw(t,font){ctx.font=font;ctx.direction=isAr(t)?'rtl':'ltr';const w=ctx.measureText(t).width;ctx.direction='ltr';return w}
@@ -186,7 +211,7 @@ function arch(X,Y,w,h){const r=w/2;ctx.beginPath();ctx.moveTo(X,Y+h);ctx.lineTo(
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function cover(img,X,Y,w,h,fy){ctx.save();ctx.beginPath();ctx.rect(X,Y,w,h);ctx.clip();
   if(img){const k=Math.max(w/img.width,h/img.height)*E.zoom,iw=img.width*k,ih=img.height*k,ox=iw-w,oy=ih-h;
-    ctx.drawImage(img,X-ox*clamp(.5+E.px/2,0,1),Y-oy*clamp((fy??.4)+E.py/2,0,1),iw,ih);if(mainPaint&&(!lastOv||w*h>lastOv.a))lastOv={ox,oy,a:w*h}}else demo(X,Y,w,h);ctx.restore()}
+    ctx.drawImage(img,X-ox*clamp(.5+E.px/2,0,1),Y-oy*clamp((fy??.4)+E.py/2,0,1),iw,ih);if(mainPaint&&(!lastOv||w*h>lastOv.a))lastOv={ox,oy,a:w*h}}else demo(X,Y,w,h);ctx.restore();if(!PR||w*h>PR.w*PR.h)PR={x:X,y:Y,w,h}}
 function demo(x,y,w,h){const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#efe6da');g.addColorStop(1,'#d6cabb');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
   const cx=x+w/2,u=Math.min(w,h*.8)/10,cy=y+h/2;ctx.strokeStyle='#8f7f6c';ctx.lineWidth=.14*u;ctx.beginPath();ctx.moveTo(cx,cy-4.4*u);ctx.lineTo(cx,cy-3.8*u);ctx.stroke();
   ctx.beginPath();ctx.moveTo(cx-1.7*u,cy-2.8*u);ctx.quadraticCurveTo(cx,cy-4.2*u,cx+1.7*u,cy-2.8*u);ctx.stroke();
@@ -199,6 +224,14 @@ function names(x,y,maxW,al,c1,c2,px){const f1=fitFont(S.name||' ',maxW,p=>nameFo
 function sizesRow(cx,y,stroke,col){const z=(S.sizes||'').trim().split(/[\s,]+/).filter(Boolean).slice(0,6);if(!z.length)return y;const bw=z.map(s=>Math.max(62,tw(s,V(600,22))+30)),gap=14,tot=bw.reduce((a,b)=>a+b,0)+gap*(z.length-1);let x=cx-tot/2;
   z.forEach((s,i)=>{ctx.strokeStyle=stroke;ctx.lineWidth=1.5;rr(x,y,bw[i],52,10);ctx.stroke();txt(s,x+bw[i]/2,y+35,V(600,22),col,'center');x+=bw[i]+gap});return y+52}
 
+function dotsRow(cx,y,ring){const c=(S.colors||[]).slice(0,8);if(!c.length)return;const r=14,g=12,tot=c.length*2*r+(c.length-1)*g;let x=cx-tot/2+r;c.forEach(h=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=h;ctx.fill();ctx.strokeStyle=ring;ctx.lineWidth=2;ctx.stroke();x+=2*r+g})}
+function optPill(){if(!OPT)return;const z=(S.sizes||'').trim().split(/[\s,]+/).filter(Boolean).slice(0,6).join('   '),c=(S.colors||[]).slice(0,8);if(!z&&!c.length)return;
+  const f=V(600,22),zw=z?tw(z,f):0,dw=c.length?c.length*28+(c.length-1)*10:0,gap=z&&c.length?22:0,w=zw+dw+gap+48,h=50,x0=clamp(OPT.x-w/2,30,W-30-w),y0=OPT.y;
+  ctx.fillStyle='rgba(15,12,12,.62)';rr(x0,y0,w,h,25);ctx.fill();let x=x0+24;if(z){txt(z,x,y0+33,f,'#fff','left');x+=zw+gap}
+  c.forEach(hx=>{ctx.beginPath();ctx.arc(x+14,y0+25,12,0,7);ctx.fillStyle=hx;ctx.fill();ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;ctx.stroke();x+=38})}
+function soldOverlay(){if(S.badge!=='sold'||!PR)return;const r=PR,t=L().sold;ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();ctx.fillStyle='rgba(10,8,8,.38)';ctx.fillRect(r.x,r.y,r.w,r.h);
+  const cx=r.x+r.w/2,cy=r.y+r.h/2,f=V(800,Math.min(86,r.w/9)),w=tw(t,f)+90,h=Math.min(86,r.w/9)*1.9;ctx.translate(cx,cy);ctx.rotate(-.18);ctx.fillStyle=P().primary+'ee';rr(-w/2,-h/2,w,h,10);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=3;rr(-w/2+10,-h/2+10,w-20,h-20,6);ctx.stroke();
+  ctx.textBaseline='middle';txt(t,0,4,f,CREAM,'center');ctx.restore();ctx.textBaseline='alphabetic'}
 const R={
 editorial(){const p=P(),l=L(),rtl=l.rtl,band=story()?470:350,by=H-band;cover(photo,0,0,W,by+4,.3);
   const lw=140,lc=logoCanvas(p.primary,p.lgold);if(lc){ctx.save();ctx.globalAlpha=.97;logo(rtl?W-80-lw/2:80+lw/2,story()?180:56,lw,p.primary,p.lgold);ctx.restore()}
@@ -209,11 +242,12 @@ editorial(){const p=P(),l=L(),rtl=l.rtl,band=story()?470:350,by=H-band;cover(pho
   if(hasOld())strike(num(S.old),px,by+204,V(500,26),CREAM+'99',pa);
   const fy=by+(story()?300:275);line(m,fy-60,W-m,fy-60,GOLD+'66',1.5);
   txt(contactLine(),px,fy,V(500,22),CREAM+'cc',pa);txt(l.cod,nx,fy,V(600,22),GOLD,na);
+  OPT={x:rtl?m+200:W-m-200,y:by-74};
   if(badgeTxt()){const bf=V(600,22),bw=tw(badgeTxt(),bf)+50;const bx=rtl?W-m-bw:m;ctx.fillStyle=GOLD;rr(bx,by-74,bw,50,25);ctx.fill();txt(badgeTxt(),bx+bw/2,by-41,bf,p.deep,'center')}},
 arch(){const p=P(),l=L();ctx.fillStyle=p.paper;ctx.fillRect(0,0,W,H);const top=story()?200:0;
   logo(W/2,top+64,128,p.primary,p.lgold);
   const aw=story()?680:560,ah=story()?980:740,ax=(W-aw)/2,ay=top+(story()?270:230);ctx.save();arch(ax,ay,aw,ah);ctx.clip();cover(photo,ax,ay,aw,ah,.25);ctx.restore();
-  ctx.strokeStyle='#b8924f';ctx.lineWidth=2;arch(ax-18,ay-18,aw+36,ah+36);ctx.stroke();
+  ctx.strokeStyle='#b8924f';ctx.lineWidth=2;arch(ax-18,ay-18,aw+36,ah+36);ctx.stroke();OPT={x:W/2,y:ay+ah-74};
   let y=names(W/2,ay+ah+(story()?120:100),W-160,'center',p.ink,p.sub,46);
   line(W/2-40,y+40,W/2+40,y+40,'#b8924f',2);
   const pf=V(800,46);txt(money(S.price),W/2,y+102,pf,p.ink,'center');
@@ -224,7 +258,7 @@ arrival(){const p=P(),l=L(),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0
   const st=story(),top=st?170:56;logo(W/2,top,st?170:118,CREAM,GOLD);
   let y=top+(st?390:250);txt('New Arrival',W/2,y,C(st?96:70),GOLD,'center');if(l.arr){txt(l.arr,W/2,y+(st?100:72),V(800,st?84:56),CREAM,'center');y+=st?100:72}
   const aw=st?640:420,ah=st?860:H-y-330,ax=(W-aw)/2,ay=y+(st?70:46);ctx.save();arch(ax,ay,aw,ah);ctx.clip();cover(photo,ax,ay,aw,ah,.2);ctx.restore();
-  ctx.strokeStyle=GOLD;ctx.lineWidth=2;arch(ax-20,ay-20,aw+40,ah+40);ctx.stroke();
+  ctx.strokeStyle=GOLD;ctx.lineWidth=2;arch(ax-20,ay-20,aw+40,ah+40);ctx.stroke();OPT={x:W/2,y:ay+ah-70};
   y=ay+ah+(st?96:70);const nf=fitFont(S.name||' ',W-200,q=>nameFont(S.name,600,q),st?44:34,22);txt(S.name,W/2,y,nf,CREAM,'center');
   const pr=money(S.price),pf=V(700,st?40:32),pw=Math.max(300,tw(pr,pf)+90),ph=st?88:70,py=y+(st?44:30);ctx.strokeStyle=GOLD;ctx.lineWidth=2.5;rr(W/2-pw/2,py,pw,ph,ph/2);ctx.stroke();txt(pr,W/2,py+ph*.64,pf,CREAM,'center');
   if(hasOld())strike(num(S.old),W/2+pw/2+24,py+ph*.62,V(500,st?26:22),CREAM+'88','left');
@@ -239,12 +273,12 @@ split(){const p=P(),l=L(),rtl=l.rtl,pw=W*.42;ctx.fillStyle=p.primary;ctx.fillRec
   line(cx-40,y+200,cx+40,y+200,GOLD,2);
   txt(num(S.price||0),cx,y+300,V(800,70),GOLD,'center');txt(l.cur,cx,y+345,V(500,24),'#d8cfc2','center');
   let yy=y+345;if(hasOld()){strike(num(S.old),cx,y+392,V(500,24),CREAM+'88','center');yy=y+392}
-  sizesRow(cx,yy+40,'#ffffff55','#efe9df');
+  const sy=sizesRow(cx,yy+40,'#ffffff55','#efe9df');dotsRow(cx,(sy>yy+40?sy:yy+20)+44,'#ffffff66');
   const fy=H-(st?260:110);line(cx-mw/2,fy-50,cx+mw/2,fy-50,'#ffffff22',1.5);
   txt(l.cod,cx,fy,V(600,22),GOLD,'center');txt(cc().phone?'WhatsApp '+cc().phone:'',cx,fy+40,V(500,20),'#d8cfc2','center')},
 sale(){const p=P(),l=L(),st=story();ctx.fillStyle=p.primary;ctx.fillRect(0,0,W,H);const ph=st?1180:860;cover(photo,0,0,W,ph,.25);
   const rtl=l.rtl;logo(rtl?W-130:130,st?170:48,120,p.primary,p.lgold);
-  const cy=ph-140,ch=st?560:520;ctx.fillStyle=p.paper;rr(90,cy,900,ch,8);ctx.fill();
+  const cy=ph-140,ch=st?560:520;OPT={x:W/2,y:cy-80};ctx.fillStyle=p.paper;rr(90,cy,900,ch,8);ctx.fill();
   const big=hasOld()?'-'+Math.round((1-S.price/S.old)*100)+'%':(S.lang==='en'?'Sale':'SALE');
   txt(big,W/2,cy+200,C(190,0),p.ink,'center');
   txt(l.sale+(S.name?'  ·  ':'')+(S.name||''),W/2,cy+290,fitFont(l.sale+'  ·  '+(S.name||''),820,q=>V(700,q),40,22),p.ink,'center');
@@ -252,7 +286,7 @@ sale(){const p=P(),l=L(),st=story();ctx.fillStyle=p.primary;ctx.fillRect(0,0,W,H
   if(hasOld())strike(money(S.old),W/2,cy+390,V(500,28),p.muted,'center');
   txt(money(S.price),W/2,cy+(hasOld()?460:420),V(800,50),p.ink,'center');
   txt([contactLine(),l.cod].filter(Boolean).join('  ·  '),W/2,H-(st?220:50),V(500,22),CREAM+'dd','center')},
-tag(){const p=P(),l=L(),rtl=l.rtl,st=story();cover(photo,0,0,W,H,.45);
+tag(){const p=P(),l=L(),rtl=l.rtl,st=story();cover(photo,0,0,W,H,.45);OPT={x:rtl?W-250:250,y:st?250:60};
   const tx=rtl?280:800,ty=st?420:250;ctx.save();ctx.translate(tx,0);line(0,0,0,ty,'#b8924f',2.5);ctx.translate(0,ty);ctx.rotate(rtl?-.07:.07);
   const w=st?360:300,h=st?560:470,ch=48;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=30;ctx.shadowOffsetY=14;ctx.fillStyle=p.primary;
   ctx.beginPath();ctx.moveTo(-w/2+ch,0);ctx.lineTo(w/2-ch,0);ctx.lineTo(w/2,ch);ctx.lineTo(w/2,h-12);ctx.quadraticCurveTo(w/2,h,w/2-12,h);ctx.lineTo(-w/2+12,h);ctx.quadraticCurveTo(-w/2,h,-w/2,h-12);ctx.lineTo(-w/2,ch);ctx.closePath();ctx.fill();ctx.shadowColor='transparent';
@@ -269,7 +303,7 @@ tag(){const p=P(),l=L(),rtl=l.rtl,st=story();cover(photo,0,0,W,H,.45);
 
 let mainPaint=false;
 function paint(c,tpl,size){const sz=S.size;S.size=size||S.size;ctx=c.getContext('2d');const s=c.width/W;H=Math.round(c.height/s);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(s,0,0,s,0,0);ctx.textBaseline='alphabetic';
-  try{R[tpl]()}catch(e){console.error(e)}ctx.setTransform(1,0,0,1,0,0);ctx=ctx0;S.size=sz}
+  OPT=null;PR=null;try{R[tpl]();optPill();soldOverlay()}catch(e){console.error(e)}ctx.setTransform(1,0,0,1,0,0);ctx=ctx0;S.size=sz}
 function draw(){const h=story()?1920:1350;cv.width=1080;cv.height=h;mainPaint=true;lastOv=null;paint(cv,S.tpl);mainPaint=false}
 function thumbs(){document.querySelectorAll('.th canvas').forEach(c=>{c.width=216;c.height=270;paint(c,c.dataset.t,'post')})}
 let raf=0;const redraw=(all)=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{draw();if(all)thumbs();cap()})};
@@ -278,7 +312,8 @@ $('tpls').innerHTML=TPL.map(([v,l])=>`<button class="th" data-v="${v}" aria-pres
 $('tpls').onclick=e=>{const b=e.target.closest('.th');if(!b)return;S.tpl=b.dataset.v;$('tpls').querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===b));save();redraw()};
 function seg(el,list,key,cb){el.innerHTML=list.map(([v,l])=>`<button data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();cb()}}
-seg($('pages'),[['women','Women'],['men','Men']],'page',()=>{header();fillContact();capEdited=false;redraw(true)});
+const pageChanged=()=>{header();fillContact();capEdited=false;redraw(true)};
+seg($('pages'),[['women','Women'],['men','Men']],'page',pageChanged);
 seg($('sizes'),[['post','Post'],['story','Story']],'size',()=>redraw());
 seg($('langs'),[['ku','کوردی'],['ar','عربي'],['en','EN']],'lang',()=>redraw(true));
 seg($('capLangs'),[['ku','کوردی'],['ar','عربي'],['en','English']],'cap',()=>{capEdited=false;cap()});
@@ -290,12 +325,40 @@ function fillContact(){['phone','handle'].forEach(k=>$(k).value=cc()[k]||'')}
 ['phone','handle'].forEach(k=>$(k).oninput=()=>{S.c[S.page]=Object.assign({},cc(),{[k]:$(k).value});save();redraw(true)});
 [['name','name'],['name2','name2'],['price','price'],['old','old'],['sizeList','sizes']].forEach(([id,k])=>{const el=$(id);el.value=S[k];el.oninput=()=>{S[k]=el.value;redraw(true)}});
 $('badge').value=S.badge;$('badge').onchange=e=>{S.badge=e.target.value;redraw(true)};
+function colsUI(){$('cols').innerHTML=COLS.map(([h,n])=>`<button style="background:${h}" data-h="${h}" aria-label="${n}" aria-pressed="${(S.colors||[]).includes(h)}"></button>`).join('')}
+$('cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;S.colors=(S.colors||[]).includes(h)?S.colors.filter(x=>x!==h):[...(S.colors||[]),h];colsUI();redraw(true)};colsUI();
+/* saved products: IndexedDB on this phone */
+let db=null;const dbOpen=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('ghazal',1);r.onupgradeneeded=()=>r.result.createObjectStore('products',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const tx=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('products',mode),s=t.objectStore('products');const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
+async function listProds(){if(!db)return;const all=(await tx('readonly',s=>s.getAll()))||[];all.sort((a,b)=>b.t-a.t);
+  $('prods').innerHTML=all.length?all.map(p=>`<button class="prod" data-id="${p.id}" aria-pressed="${p.id===prodId}">${p.thumb?`<img src="${p.thumb}" alt="">`:'<span class="ph"></span>'}<b></b><small></small><i data-rm="${p.id}">×</i></button>`).join(''):'';
+  $('prods').querySelectorAll('.prod').forEach((el,i)=>{const p=all[i];el.querySelector('b').textContent=p.f.name||p.f.name2||'Product';el.querySelector('small').textContent=(p.f.price?num(p.f.price)+' IQD':'')+(p.f.badge==='sold'?' · Sold out':'')});
+  $('prodMsg').textContent=all.length?'Tap a product to open it. Saved on this phone, works offline.':'No saved products yet. Fill in a product below and tap Save product.'}
+const F_KEYS=['name','name2','price','old','badge','sizes','colors'];
+function fillForm(){[['name','name'],['name2','name2'],['price','price'],['old','old'],['sizeList','sizes']].forEach(([id,k])=>$(id).value=S[k]||'');$('badge').value=S.badge;colsUI();capEdited=false}
+$('saveProd').onclick=async()=>{if(!db){$('prodMsg').textContent='Saving needs the Home Screen app or a normal browser.';return}
+  const b=$('saveProd');b.disabled=true;try{const photos=items.map(it=>{const c=document.createElement('canvas');c.width=it.src.width;c.height=it.src.height;c.getContext('2d').drawImage(it.src,0,0);return{src:c.toDataURL('image/jpeg',.88),E:{...it.E}}});
+    let thumb='';if(items[0]){const p0=procItem(items[0]),c=document.createElement('canvas'),k=240/Math.max(p0.width,p0.height);c.width=p0.width*k;c.height=p0.height*k;c.getContext('2d').drawImage(p0,0,0,c.width,c.height);thumb=c.toDataURL('image/jpeg',.8)}
+    const f={};F_KEYS.forEach(k=>f[k]=S[k]);prodId=prodId||('p'+Date.now());await tx('readwrite',s=>s.put({id:prodId,t:Date.now(),page:S.page,f,photos,thumb}));await listProds();$('prodMsg').textContent='Saved.'}
+  catch(e){$('prodMsg').textContent='Could not save. The phone may be out of space.'}b.disabled=false};
+$('newProd').onclick=()=>{prodId=null;Object.assign(S,{name:'',name2:'',price:'',old:'',badge:'free',sizes:'',colors:[]});items=[];fillForm();selectPic(0);listProds()};
+$('prods').onclick=async e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();const id=rm.dataset.rm;if(rm.dataset.sure){await tx('readwrite',s=>s.delete(id));if(prodId===id)prodId=null;listProds()}else{rm.dataset.sure=1;rm.textContent='✓';rm.style.background='#c81d25';$('prodMsg').textContent='Tap ✓ to delete that product.';setTimeout(()=>{if(rm.isConnected){delete rm.dataset.sure;rm.textContent='×';rm.style.background=''}},3000)}return}
+  const b=e.target.closest('.prod');if(!b)return;const p=await tx('readonly',s=>s.get(b.dataset.id));if(!p)return;prodId=p.id;Object.assign(S,p.f);if(p.page&&p.page!==S.page){S.page=p.page;seg($('pages'),[['women','Women'],['men','Men']],'page',pageChanged);header();fillContact()}
+  items=[];let n=0;fillForm();if(!p.photos.length){selectPic(0);listProds();return}
+  p.photos.forEach((ph,i)=>{const im=new Image();im.onload=()=>{items[i]={src:im,E:{...E0,...ph.E},proc:null};if(++n===p.photos.length)selectPic(0)};im.src=ph.src});listProds();window.scrollTo({top:0,behavior:'smooth'})};
+dbOpen().then(d=>{db=d;listProds()}).catch(()=>{$('prodBox').style.display='none'});
 $('openSet').onclick=()=>{try{$('set').showModal()}catch(e){$('set').setAttribute('open','')}};
 $('closeSet').onclick=()=>{try{$('set').close()}catch(e){$('set').removeAttribute('open')}};
 
 function readImg(file,max,cb){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);const d=c.toDataURL('image/jpeg',.92),o=new Image();o.onload=()=>cb(o);o.src=d};im.src=url}
-$('photo').onchange=e=>readImg(e.target.files[0],1600,im=>{srcImg=im;E={...E0};edUI();process();$('photoLbl').textContent='Change photo';$('editBox').classList.add('on');cv.classList.add('drag')});
+function selectPic(i){cur=i;const it=items[i];if(!it){srcImg=null;photo=null;E={...E0};$('editBox').classList.remove('on');cv.classList.remove('drag');picsUI();redraw(true);return}
+  srcImg=it.src;E=it.E;photo=it.proc||null;edUI();picsUI();$('editBox').classList.add('on');cv.classList.add('drag');if(!it.proc)process();else redraw(true)}
+function addSrc(im,E1){items.push({src:im,E:E1?{...E0,...E1}:{...E0},proc:null});}
+function picsUI(){$('pics').innerHTML=items.map((it,i)=>`<button class="pic" data-i="${i}" aria-pressed="${i===cur}" aria-label="Photo ${i+1}"><img src="${it.src.src}" alt=""><i data-del="${i}">×</i></button>`).join('');
+  $('photoLbl').textContent=items.length?(items.length<6?'Add more photos':'6 photos (most)'):'Add photos (up to 6)';$('dlAll').hidden=items.length<2;$('dlAll').textContent=`Save all ${items.length} photos as slides`}
+$('pics').onclick=e=>{const d=e.target.closest('[data-del]');if(d){items.splice(+d.dataset.del,1);selectPic(Math.min(cur,items.length-1));return}const b=e.target.closest('.pic');if(b)selectPic(+b.dataset.i)};
+$('photo').onchange=e=>{const fs=[...e.target.files].slice(0,6-items.length);let n=0;const start=items.length;fs.forEach(f=>readImg(f,1600,im=>{addSrc(im);if(++n===fs.length)selectPic(start)}));e.target.value=''};
 
 /* photo editing: rotate, flip, looks and colour sliders are baked into a processed copy; zoom and position are applied when drawing */
 let procRaf=0;
@@ -304,14 +367,18 @@ function process(){cancelAnimationFrame(procRaf);procRaf=requestAnimationFrame((
   if(E.bright||E.contrast||E.sat||E.warm){const d=x.getImageData(0,0,w,h),a=d.data,b=1+E.bright/100,ct=1+E.contrast/100,st=1+E.sat/100,wm=E.warm*.6;
     for(let i=0;i<a.length;i+=4){let R=a[i]*b,G=a[i+1]*b,B=a[i+2]*b;R=(R-128)*ct+128;G=(G-128)*ct+128;B=(B-128)*ct+128;const g=.299*R+.587*G+.114*B;R=g+(R-g)*st+wm;G=g+(G-g)*st;B=g+(B-g)*st-wm;a[i]=R;a[i+1]=G;a[i+2]=B}
     x.putImageData(d,0,0)}
-  photo=c;redraw(true)})}
+  photo=c;if(items[cur]&&items[cur].src===srcImg)items[cur].proc=c;redraw(true)})}
 function edUI(){$('looks').innerHTML=LOOKS.map(([v,l])=>`<button data-v="${v}" aria-pressed="${E.look===v}">${l}</button>`).join('');
   $('sliders').innerHTML=SL.map(([k,l,mn,mx])=>{const v=k==='zoom'?Math.round(E.zoom*100):E[k];return `<label class="rng"><span>${l}</span><input type="range" id="sl-${k}" min="${mn}" max="${mx}" value="${v}"><output id="o-${k}">${k==='zoom'?v+'%':v}</output></label>`}).join('');
   SL.forEach(([k])=>{const el=$('sl-'+k);el.oninput=()=>{const v=+el.value;$('o-'+k).textContent=k==='zoom'?v+'%':v;if(k==='zoom'){E.zoom=v/100;redraw(true)}else{E[k]=v;E.look='custom';$('looks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));process()}}})}
 $('looks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L0=LOOKS.find(l=>l[0]===b.dataset.v);Object.assign(E,{bright:0,contrast:0,sat:0,warm:0},L0[2],{look:L0[0]});edUI();process()};
 $('rot').onclick=()=>{E.rot=(E.rot+90)%360;E.px=E.py=0;process()};
 $('flip').onclick=()=>{E.flip=!E.flip;process()};
-$('resetEd').onclick=()=>{E={...E0};edUI();process()};
+$('resetEd').onclick=()=>{Object.assign(E,E0);edUI();process()};
+function procItem(it){if(it.proc)return it.proc;const s0=srcImg,e0=E,p0=photo,c0=cur;srcImg=it.src;E=it.E;cancelAnimationFrame(procRaf);
+  const r=E.rot%180!==0,w=r?srcImg.height:srcImg.width,h=r?srcImg.width:srcImg.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.translate(w/2,h/2);x.rotate(E.rot*Math.PI/180);if(E.flip)x.scale(-1,1);x.drawImage(srcImg,-srcImg.width/2,-srcImg.height/2);
+  if(E.bright||E.contrast||E.sat||E.warm){x.setTransform(1,0,0,1,0,0);const d=x.getImageData(0,0,w,h),a=d.data,b=1+E.bright/100,ct=1+E.contrast/100,st=1+E.sat/100,wm=E.warm*.6;for(let i=0;i<a.length;i+=4){let R2=a[i]*b,G=a[i+1]*b,B=a[i+2]*b;R2=(R2-128)*ct+128;G=(G-128)*ct+128;B=(B-128)*ct+128;const g=.299*R2+.587*G+.114*B;a[i]=g+(R2-g)*st+wm;a[i+1]=g+(G-g)*st;a[i+2]=g+(B-g)*st-wm}x.putImageData(d,0,0)}
+  srcImg=s0;E=e0;photo=p0;cur=c0;return it.proc=c}
 /* drag to move, pinch to zoom, on the preview */
 const pts=new Map();let pinch0=null;
 cv.addEventListener('pointerdown',e=>{if(!photo)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:E.zoom}}});
@@ -323,10 +390,10 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;if(!pts.size)redr
 
 /* captions: ready-made, offline */
 let capEdited=false;$('cap').oninput=()=>capEdited=true;
-function capText(l){const nm=[S.name,S.name2].filter(Boolean).join(' | '),p=num(S.price||0),o=hasOld()?num(S.old):'',fr=S.badge==='free',nw=S.badge==='new',ph=cc().phone,ig=cc().handle,wm=S.page==='women',sz=(S.sizes||'').trim();
-  if(l==='ku')return['غەزال | '+(nw?'نوێ گەیشت: ':'')+nm,`نرخ: ${p} دینار`+(o?` (پێشتر ${o} دینار)`:''),sz?`قەبارەکان: ${sz}`:'',fr?'گەیاندنی بەخۆڕایی بۆ هەموو شارەکانی کوردستان':'گەیاندن بۆ هەموو شارەکانی کوردستان','پارەدان لە کاتی گەیاندن',`بۆ داواکردن نامە بنێرە${ph?' یان وەتسئاپ: '+iso(ph):''}`,'',`#غەزال #GhazalCollection ${wm?'#جلی_ئافرەتان':'#جلی_پیاوان'} #هەولێر #سلێمانی #دهۆک #کوردستان`].filter((x,i)=>x!==''||i===6).join('\n');
-  if(l==='ar')return['غزال | '+(nw?'وصل حديثاً: ':'')+nm,`السعر: ${p} د.ع`+(o?` بدلاً من ${o} د.ع`:''),sz?`المقاسات: ${sz}`:'',fr?'توصيل مجاني لجميع محافظات كردستان':'توصيل لجميع محافظات كردستان','الدفع عند الاستلام',`للطلب راسلنا${ph?' أو واتساب: '+iso(ph):''}`,'',`#غزال #GhazalCollection ${wm?'#ملابس_نسائية':'#ملابس_رجالية'} #اربيل #السليمانية #دهوك #كردستان`].filter((x,i)=>x!==''||i===6).join('\n');
-  return['Ghazal | '+(nw?'New arrival: ':'')+nm,`Price: ${p} IQD`+(o?` (was ${o} IQD)`:''),sz?`Sizes: ${sz}`:'',fr?'Free delivery across Kurdistan':'Delivery across Kurdistan','Cash on delivery',`To order, send us a DM${ph?' or WhatsApp '+ph:''}${ig?' · '+ig:''}`,'',`#GhazalCollection ${wm?'#WomensFashion':'#MensFashion'} #Erbil #Sulaymaniyah #Duhok #Kurdistan`].filter((x,i)=>x!==''||i===6).join('\n')}
+function capText(l){const cn=(S.colors||[]).map(h=>COLS.find(c=>c[0]===h)).filter(Boolean),cl=l==='ku'?cn.map(c=>c[2]).join('، '):l==='ar'?cn.map(c=>c[3]).join('، '):cn.map(c=>c[1]).join(', '),sold=S.badge==='sold';const nm=[S.name,S.name2].filter(Boolean).join(' | '),p=num(S.price||0),o=hasOld()?num(S.old):'',fr=S.badge==='free',nw=S.badge==='new',ph=cc().phone,ig=cc().handle,wm=S.page==='women',sz=(S.sizes||'').trim();
+  if(l==='ku')return['غەزال | '+(nw?'نوێ گەیشت: ':'')+nm,`نرخ: ${p} دینار`+(o?` (پێشتر ${o} دینار)`:''),sz?`قەبارەکان: ${sz}`:'',cl?`ڕەنگەکان: ${cl}`:'',sold?'فرۆشرا':'',fr?'گەیاندنی بەخۆڕایی بۆ هەموو شارەکانی کوردستان':'گەیاندن بۆ هەموو شارەکانی کوردستان','پارەدان لە کاتی گەیاندن',`بۆ داواکردن نامە بنێرە${ph?' یان وەتسئاپ: '+iso(ph):''}`,'',`#غەزال #GhazalCollection ${wm?'#جلی_ئافرەتان':'#جلی_پیاوان'} #هەولێر #سلێمانی #دهۆک #کوردستان`].filter((x,i,a)=>x!==''||i===a.length-2).join('\n');
+  if(l==='ar')return['غزال | '+(nw?'وصل حديثاً: ':'')+nm,`السعر: ${p} د.ع`+(o?` بدلاً من ${o} د.ع`:''),sz?`المقاسات: ${sz}`:'',cl?`الألوان: ${cl}`:'',sold?'نفذت الكمية':'',fr?'توصيل مجاني لجميع محافظات كردستان':'توصيل لجميع محافظات كردستان','الدفع عند الاستلام',`للطلب راسلنا${ph?' أو واتساب: '+iso(ph):''}`,'',`#غزال #GhazalCollection ${wm?'#ملابس_نسائية':'#ملابس_رجالية'} #اربيل #السليمانية #دهوك #كردستان`].filter((x,i,a)=>x!==''||i===a.length-2).join('\n');
+  return['Ghazal | '+(nw?'New arrival: ':'')+nm,`Price: ${p} IQD`+(o?` (was ${o} IQD)`:''),sz?`Sizes: ${sz}`:'',cl?`Colours: ${cl}`:'',sold?'Sold out':'',fr?'Free delivery across Kurdistan':'Delivery across Kurdistan','Cash on delivery',`To order, send us a DM${ph?' or WhatsApp '+ph:''}${ig?' · '+ig:''}`,'',`#GhazalCollection ${wm?'#WomensFashion':'#MensFashion'} #Erbil #Sulaymaniyah #Duhok #Kurdistan`].filter((x,i,a)=>x!==''||i===a.length-2).join('\n')}
 function cap(){if(capEdited)return;const t=$('cap');t.value=capText(S.cap);t.dir=S.cap==='en'?'ltr':'rtl'}
 $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('cap').value);b.textContent='Copied'}catch(e){$('cap').select();b.textContent='Selected, tap Copy'}setTimeout(()=>b.textContent='Copy caption',1800)};
 
@@ -345,7 +412,15 @@ $('dl').onclick=()=>{const msg=$('dlMsg'),fn=`ghazal-${S.page}-${S.tpl}-${slug(S
   cv.toBlob(async blob=>{
     if(dls){try{await dls.save({filename:fn,data:blob});msg.textContent='Saved.';return}catch(e){if(e&&e.code==='declined'){msg.textContent='Cancelled.';return}}}
     try{const file=new File([blob],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}
-    $('outImg').src=cv.toDataURL('image/png');$('out').style.display='block';$('out').scrollIntoView({behavior:'smooth',block:'center'})},'image/png')};
+    {const box=$('outImgs');box.innerHTML='';const im=new Image();im.src=cv.toDataURL('image/png');im.alt='Finished post';im.style.width='100%';im.style.borderRadius='10px';box.appendChild(im)}$('out').style.display='block';$('out').scrollIntoView({behavior:'smooth',block:'center'})},'image/png')};
+
+async function renderAll(){const out=[],s0=photo,e0=E,c0=cur;for(let i=0;i<items.length;i++){photo=procItem(items[i]);E=items[i].E;const c=document.createElement('canvas');c.width=1080;c.height=story()?1920:1350;paint(c,S.tpl);
+    out.push(await new Promise(r=>c.toBlob(b=>r({b,url:URL.createObjectURL(b)}),'image/jpeg',.95)))}photo=s0;E=e0;cur=c0;return out}
+$('dlAll').onclick=async()=>{const msg=$('dlMsg');msg.textContent='Preparing slides…';const all=await renderAll(),base=`ghazal-${S.page}-${S.tpl}-${slug(S.name2||S.name)}`;
+  const files=all.map((x,i)=>new File([x.b],`${base}-${i+1}.jpg`,{type:'image/jpeg'}));
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});msg.textContent='';return}}catch(e){if(e&&e.name==='AbortError'){msg.textContent='';return}}
+  if(dls){let ok=0;for(const f of files){try{await dls.save({filename:f.name,data:f});ok++}catch(e){if(e&&e.code==='declined')break}}if(ok){msg.textContent=`Saved ${ok} of ${files.length}.`;return}}
+  const box=$('outImgs');box.innerHTML='';all.forEach(x=>{const im=new Image();im.src=x.url;im.alt='Slide';im.style.width='100%';im.style.borderRadius='10px';box.appendChild(im)});$('out').style.display='block';msg.textContent='';$('out').scrollIntoView({behavior:'smooth',block:'start'})};
 
 /* offline: register the service worker when hosted on its own site */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
